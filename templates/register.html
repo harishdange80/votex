@@ -1,0 +1,391 @@
+{% extends "base.html" %}
+{% block title %}Register – VoteX{% endblock %}
+
+{% block content %}
+<section class="auth-section py-5">
+<div class="container">
+<div class="row justify-content-center">
+<div class="col-lg-10 col-xl-9">
+
+    <div class="auth-card register-card">
+        <!-- Header -->
+        <div class="auth-header text-center mb-4">
+            <div class="auth-icon-wrap">
+                <i class="bi bi-person-plus-fill"></i>
+            </div>
+            <h2 class="auth-title">Voter Registration</h2>
+            <p class="auth-subtitle">Create your secure voter account</p>
+        </div>
+
+        <form id="registerForm" method="POST" action="{{ url_for('auth.register') }}" novalidate>
+            <input type="hidden" name="face_data" id="faceDataInput">
+
+            <div class="row g-4">
+                <!-- ── Left: Form Fields ──────────────────────── -->
+                <div class="col-md-6">
+                    <h5 class="form-section-title">
+                        <i class="bi bi-person me-2"></i>Personal Details
+                    </h5>
+
+                    <!-- Full Name -->
+                    <div class="mb-3">
+                        <label class="form-label">Full Name <span class="text-danger">*</span></label>
+                        <div class="input-group votex-input-group">
+                            <span class="input-group-text"><i class="bi bi-person"></i></span>
+                            <input type="text" class="form-control" name="full_name"
+                                   placeholder="Enter your full name"
+                                   value="{{ request.form.get('full_name', '') }}"
+                                   minlength="2" required>
+                        </div>
+                    </div>
+
+                    <!-- Email -->
+                    <div class="mb-3">
+                        <label class="form-label">Email Address <span class="text-danger">*</span></label>
+                        <div class="input-group votex-input-group">
+                            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                            <input type="email" class="form-control" name="email"
+                                   placeholder="your@email.com"
+                                   value="{{ request.form.get('email', '') }}"
+                                   required>
+                        </div>
+                    </div>
+
+                    <!-- Age -->
+                    <div class="mb-3">
+                        <label class="form-label">Age <span class="text-danger">*</span></label>
+                        <div class="input-group votex-input-group">
+                            <span class="input-group-text"><i class="bi bi-calendar3"></i></span>
+                            <input type="number" class="form-control" name="age"
+                                   placeholder="Must be 18 or older"
+                                   value="{{ request.form.get('age', '') }}"
+                                   min="18" max="120" required>
+                        </div>
+                        <div class="form-text">
+                            <i class="bi bi-info-circle me-1"></i>Minimum age: 18 years
+                        </div>
+                    </div>
+
+                    <!-- Password -->
+                    <div class="mb-3">
+                        <label class="form-label">Password <span class="text-danger">*</span></label>
+                        <div class="input-group votex-input-group">
+                            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                            <input type="password" class="form-control" name="password"
+                                   id="passwordField"
+                                   placeholder="Minimum 8 characters"
+                                   minlength="8" required>
+                            <button class="btn btn-outline-secondary" type="button" id="togglePw">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                        <div class="password-strength mt-1" id="pwStrength"></div>
+                    </div>
+
+                    <!-- Confirm Password -->
+                    <div class="mb-3">
+                        <label class="form-label">Confirm Password <span class="text-danger">*</span></label>
+                        <div class="input-group votex-input-group">
+                            <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                            <input type="password" class="form-control" name="confirm_password"
+                                   id="confirmPwField"
+                                   placeholder="Re-enter password" required>
+                        </div>
+                        <div id="pwMatchMsg" class="form-text"></div>
+                    </div>
+                </div>
+
+                <!-- ── Right: Face Capture ──────────────────── -->
+                <div class="col-md-6">
+                    <h5 class="form-section-title">
+                        <i class="bi bi-camera me-2"></i>Face Registration
+                        {% if not face_recognition_available %}
+                        <span class="badge bg-warning text-dark ms-2 small">Demo Mode</span>
+                        {% endif %}
+                    </h5>
+
+                    {% if not face_recognition_available %}
+                    <div class="alert alert-warning py-2 small mb-3">
+                        <i class="bi bi-exclamation-triangle me-1"></i>
+                        <strong>Demo Mode:</strong> face_recognition library not installed.
+                        Face capture is simulated. Install dependencies for full functionality.
+                    </div>
+                    {% endif %}
+
+                    <!-- Webcam / Preview -->
+                    <div class="webcam-container" id="webcamContainer">
+                        <div class="webcam-placeholder" id="webcamPlaceholder">
+                            <i class="bi bi-camera-video"></i>
+                            <p>Camera not started</p>
+                            <small>Click "Start Camera" to begin</small>
+                        </div>
+                        <video id="webcamVideo" autoplay playsinline style="display:none;"></video>
+                        <canvas id="captureCanvas" style="display:none;"></canvas>
+                        <img id="capturedPhoto" style="display:none;" alt="Captured face">
+
+                        <!-- Scan overlay (shown when verifying) -->
+                        <div class="webcam-scan-overlay" id="scanOverlay" style="display:none;">
+                            <div class="scan-frame">
+                                <div class="scan-corner tl"></div>
+                                <div class="scan-corner tr"></div>
+                                <div class="scan-corner bl"></div>
+                                <div class="scan-corner br"></div>
+                            </div>
+                            <div class="scan-line-anim"></div>
+                        </div>
+
+                        <!-- Status badge -->
+                        <div class="face-status-badge" id="faceStatusBadge" style="display:none;"></div>
+                    </div>
+
+                    <!-- Camera Controls -->
+                    <div class="webcam-controls mt-3">
+                        <button type="button" class="btn btn-cam-start w-100 mb-2" id="startCamBtn">
+                            <i class="bi bi-camera-video me-2"></i>Start Camera
+                        </button>
+                        <div class="row g-2" id="captureBtns" style="display:none;">
+                            <div class="col-6">
+                                <button type="button" class="btn btn-capture w-100" id="captureBtn">
+                                    <i class="bi bi-camera me-2"></i>Capture
+                                </button>
+                            </div>
+                            <div class="col-6">
+                                <button type="button" class="btn btn-retake w-100" id="retakeBtn" style="display:none;">
+                                    <i class="bi bi-arrow-clockwise me-2"></i>Retake
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Face validation result -->
+                    <div id="faceValidationResult" class="mt-2" style="display:none;"></div>
+
+                    <div class="face-tips mt-3">
+                        <p class="tips-title"><i class="bi bi-lightbulb me-1"></i>Photo Tips</p>
+                        <ul>
+                            <li>Ensure good lighting on your face</li>
+                            <li>Look directly at the camera</li>
+                            <li>Remove glasses if possible</li>
+                            <li>Only one person in the frame</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Terms & Submit -->
+            <div class="mt-4 border-top pt-4">
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="termsCheck" required>
+                    <label class="form-check-label" for="termsCheck">
+                        I confirm that the information provided is accurate and I am eligible to vote.
+                    </label>
+                </div>
+                <button type="submit" class="btn btn-register-submit w-100" id="submitBtn" disabled>
+                    <span class="btn-text">
+                        <i class="bi bi-person-check me-2"></i>Complete Registration
+                    </span>
+                    <span class="btn-loading d-none">
+                        <span class="spinner-border spinner-border-sm me-2"></span>Registering...
+                    </span>
+                </button>
+            </div>
+
+            <p class="text-center mt-3 mb-0 text-muted">
+                Already registered?
+                <a href="{{ url_for('auth.login') }}" class="auth-link">Login here</a>
+            </p>
+        </form>
+    </div>
+
+</div>
+</div>
+</div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/webcam.js') }}"></script>
+<script>
+// ── Registration Page Logic ────────────────────────────────────
+
+const FACE_RECOGNITION_AVAILABLE = {{ 'true' if face_recognition_available else 'false' }};
+const webcam = new VoteXWebcam('webcamVideo', 'captureCanvas');
+
+// ── Camera controls ────────────────────────────────────────────
+document.getElementById('startCamBtn').addEventListener('click', async () => {
+    const started = await webcam.start();
+    if (started) {
+        document.getElementById('webcamPlaceholder').style.display = 'none';
+        document.getElementById('webcamVideo').style.display = 'block';
+        document.getElementById('startCamBtn').style.display = 'none';
+        document.getElementById('captureBtns').style.display = 'flex';
+        document.querySelector('#captureBtns .col-6:first-child').style.display = 'block';
+    } else {
+        showAlert('faceValidationResult', 'danger',
+            'Could not access camera. Please allow camera permissions and try again.');
+    }
+});
+
+// ── Capture photo ──────────────────────────────────────────────
+document.getElementById('captureBtn').addEventListener('click', async () => {
+    const scanOverlay = document.getElementById('scanOverlay');
+    scanOverlay.style.display = 'flex';
+
+    await sleep(1500); // Show scan animation
+
+    const base64 = webcam.capture();
+    scanOverlay.style.display = 'none';
+
+    if (!base64) {
+        showAlert('faceValidationResult', 'danger', 'Capture failed. Please try again.');
+        return;
+    }
+
+    // Show captured photo
+    const photo = document.getElementById('capturedPhoto');
+    photo.src = base64;
+    photo.style.display = 'block';
+    document.getElementById('webcamVideo').style.display = 'none';
+    document.getElementById('captureBtn').style.display = 'none';
+    document.getElementById('retakeBtn').style.display = 'block';
+
+    // Validate face
+    const validationDiv = document.getElementById('faceValidationResult');
+    validationDiv.style.display = 'block';
+    validationDiv.innerHTML = `<div class="face-validating">
+        <span class="spinner-border spinner-border-sm me-2"></span>Validating face...
+    </div>`;
+
+    const badge = document.getElementById('faceStatusBadge');
+
+    if (FACE_RECOGNITION_AVAILABLE) {
+        const result = await validateFace(base64);
+        if (result.valid) {
+            showAlert('faceValidationResult', 'success',
+                `<i class="bi bi-check-circle me-1"></i>${result.message}`);
+            badge.textContent = '✓ Face OK';
+            badge.className = 'face-status-badge badge-success';
+            badge.style.display = 'block';
+            document.getElementById('faceDataInput').value = base64;
+            checkFormReady();
+        } else {
+            showAlert('faceValidationResult', 'danger',
+                `<i class="bi bi-x-circle me-1"></i>${result.message}`);
+            badge.textContent = '✗ Retry';
+            badge.className = 'face-status-badge badge-danger';
+            badge.style.display = 'block';
+        }
+    } else {
+        // Demo mode
+        showAlert('faceValidationResult', 'warning',
+            `<i class="bi bi-info-circle me-1"></i>Demo mode: photo accepted.`);
+        badge.textContent = '✓ Demo OK';
+        badge.className = 'face-status-badge badge-warning';
+        badge.style.display = 'block';
+        document.getElementById('faceDataInput').value = base64;
+        checkFormReady();
+    }
+});
+
+// ── Retake photo ───────────────────────────────────────────────
+document.getElementById('retakeBtn').addEventListener('click', () => {
+    document.getElementById('capturedPhoto').style.display = 'none';
+    document.getElementById('webcamVideo').style.display = 'block';
+    document.getElementById('captureBtn').style.display = 'block';
+    document.getElementById('retakeBtn').style.display = 'none';
+    document.getElementById('faceDataInput').value = '';
+    document.getElementById('faceValidationResult').style.display = 'none';
+    document.getElementById('faceStatusBadge').style.display = 'none';
+    checkFormReady();
+});
+
+// ── Password strength ──────────────────────────────────────────
+document.getElementById('passwordField').addEventListener('input', function() {
+    const strength = getPasswordStrength(this.value);
+    const div = document.getElementById('pwStrength');
+    div.innerHTML = `<div class="strength-bar">
+        <div class="strength-fill strength-${strength.level}" style="width:${strength.pct}%"></div>
+    </div>
+    <small class="strength-label text-${strength.color}">${strength.text}</small>`;
+});
+
+// ── Password match ─────────────────────────────────────────────
+document.getElementById('confirmPwField').addEventListener('input', function() {
+    const pw = document.getElementById('passwordField').value;
+    const msg = document.getElementById('pwMatchMsg');
+    if (this.value === pw) {
+        msg.innerHTML = '<i class="bi bi-check-circle text-success me-1"></i><span class="text-success">Passwords match</span>';
+    } else {
+        msg.innerHTML = '<i class="bi bi-x-circle text-danger me-1"></i><span class="text-danger">Passwords do not match</span>';
+    }
+    checkFormReady();
+});
+
+// ── Toggle password visibility ────────────────────────────────
+document.getElementById('togglePw').addEventListener('click', function() {
+    const field = document.getElementById('passwordField');
+    const icon = this.querySelector('i');
+    if (field.type === 'password') {
+        field.type = 'text';
+        icon.classList.replace('bi-eye', 'bi-eye-slash');
+    } else {
+        field.type = 'password';
+        icon.classList.replace('bi-eye-slash', 'bi-eye');
+    }
+});
+
+// ── Enable submit when ready ────────────────────────────────────
+document.getElementById('termsCheck').addEventListener('change', checkFormReady);
+
+function checkFormReady() {
+    const hasFace = !!document.getElementById('faceDataInput').value;
+    const pwMatch = document.getElementById('passwordField').value ===
+                    document.getElementById('confirmPwField').value;
+    const terms   = document.getElementById('termsCheck').checked;
+    document.getElementById('submitBtn').disabled = !(hasFace && pwMatch && terms);
+}
+
+// ── Form submission ────────────────────────────────────────────
+document.getElementById('registerForm').addEventListener('submit', function() {
+    const btn = document.getElementById('submitBtn');
+    btn.querySelector('.btn-text').classList.add('d-none');
+    btn.querySelector('.btn-loading').classList.remove('d-none');
+    btn.disabled = true;
+});
+
+// ── Helpers ───────────────────────────────────────────────────
+async function validateFace(base64) {
+    const res = await fetch('{{ url_for("auth.validate_face") }}', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({face_data: base64})
+    });
+    return await res.json();
+}
+
+function showAlert(containerId, type, message) {
+    const div = document.getElementById(containerId);
+    div.style.display = 'block';
+    div.innerHTML = `<div class="alert alert-${type} py-2 mb-0 small">${message}</div>`;
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function getPasswordStrength(pw) {
+    let score = 0;
+    if (pw.length >= 8)  score++;
+    if (pw.length >= 12) score++;
+    if (/[A-Z]/.test(pw)) score++;
+    if (/[0-9]/.test(pw)) score++;
+    if (/[^A-Za-z0-9]/.test(pw)) score++;
+    const levels = [
+        {level:'weak',   pct:20,  color:'danger',  text:'Weak'},
+        {level:'fair',   pct:40,  color:'warning', text:'Fair'},
+        {level:'good',   pct:60,  color:'info',    text:'Good'},
+        {level:'strong', pct:80,  color:'primary', text:'Strong'},
+        {level:'great',  pct:100, color:'success', text:'Very Strong'},
+    ];
+    return levels[Math.min(score, 4)];
+}
+</script>
+{% endblock %}

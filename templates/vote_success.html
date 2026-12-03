@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Vote Submitted – VoteX{% endblock %}
+
+{% block content %}
+<section class="success-section py-5">
+<div class="container">
+<div class="row justify-content-center">
+<div class="col-md-6 col-lg-5">
+
+    <div class="success-card text-center">
+        <div class="success-animation mb-4">
+            <div class="success-circle">
+                <div class="success-checkmark">
+                    <i class="bi bi-check-lg"></i>
+                </div>
+            </div>
+            <div class="success-rings">
+                <div class="ring r1"></div>
+                <div class="ring r2"></div>
+                <div class="ring r3"></div>
+            </div>
+        </div>
+
+        <div class="confetti-burst" id="confetti"></div>
+
+        <h2 class="success-title">Vote Cast Successfully!</h2>
+        <p class="success-message">
+            Thank you for participating,<br>
+            <strong>{{ session.get('user_name', 'Voter') }}</strong>!
+        </p>
+
+        <div class="success-details">
+            <div class="detail-row">
+                <i class="bi bi-person-badge me-2"></i>
+                <span>Voter ID: <strong>{{ session.get('voter_id', '') }}</strong></span>
+            </div>
+            <div class="detail-row">
+                <i class="bi bi-shield-check me-2"></i>
+                <span>Vote recorded and secured</span>
+            </div>
+            <div class="detail-row">
+                <i class="bi bi-clock me-2"></i>
+                <span>Timestamp logged</span>
+            </div>
+        </div>
+
+        <p class="success-note mt-4">
+            Your vote has been securely recorded in our system.
+            Results will be announced after the election closes.
+        </p>
+
+        <a href="{{ url_for('vote.dashboard') }}" class="btn btn-success-home mt-3">
+            <i class="bi bi-house me-2"></i>Back to Dashboard
+        </a>
+    </div>
+
+</div>
+</div>
+</div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// ── Confetti burst on page load ────────────────────────────────
+window.addEventListener('load', () => {
+    setTimeout(launchConfetti, 300);
+});
+
+function launchConfetti() {
+    const colors = ['#22c55e', '#3b82f6', '#f59e0b', '#ec4899', '#8b5cf6'];
+    const container = document.getElementById('confetti');
+    for (let i = 0; i < 60; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.cssText = `
+            left: ${Math.random()*100}%;
+            background: ${colors[Math.floor(Math.random()*colors.length)]};
+            animation-delay: ${Math.random()*1.5}s;
+            width: ${6+Math.random()*6}px;
+            height: ${6+Math.random()*6}px;
+            border-radius: ${Math.random()>0.5?'50%':'2px'};
+        `;
+        container.appendChild(el);
+    }
+}
+</script>
+{% endblock %}

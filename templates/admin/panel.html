@@ -1,0 +1,177 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Admin Dashboard – VoteX{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+
+<!-- ── Stats Cards ───────────────────────────────────────────── -->
+<div class="row g-4 mb-5">
+    <div class="col-sm-6 col-xl-3">
+        <div class="admin-stat-card stat-blue">
+            <div class="asc-icon"><i class="bi bi-people-fill"></i></div>
+            <div class="asc-body">
+                <div class="asc-value">{{ total_users }}</div>
+                <div class="asc-label">Registered Voters</div>
+            </div>
+            <div class="asc-trend"><i class="bi bi-arrow-up-right"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="admin-stat-card stat-green">
+            <div class="asc-icon"><i class="bi bi-check2-all"></i></div>
+            <div class="asc-body">
+                <div class="asc-value">{{ total_votes }}</div>
+                <div class="asc-label">Votes Cast</div>
+            </div>
+            <div class="asc-trend text-success"><i class="bi bi-arrow-up-right"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="admin-stat-card stat-amber">
+            <div class="asc-icon"><i class="bi bi-person-check-fill"></i></div>
+            <div class="asc-body">
+                <div class="asc-value">{{ total_candidates }}</div>
+                <div class="asc-label">Candidates</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="admin-stat-card stat-purple">
+            <div class="asc-icon"><i class="bi bi-percent"></i></div>
+            <div class="asc-body">
+                <div class="asc-value">{{ turnout }}%</div>
+                <div class="asc-label">Voter Turnout</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Chart + Recent Logs ───────────────────────────────────── -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="admin-card h-100">
+            <div class="admin-card-header">
+                <h5><i class="bi bi-pie-chart-fill me-2"></i>Vote Distribution</h5>
+                <a href="{{ url_for('admin.results') }}" class="btn btn-sm btn-outline-primary">Full Results</a>
+            </div>
+            <div class="admin-card-body d-flex align-items-center justify-content-center" style="min-height:280px;">
+                {% if total_votes > 0 %}
+                <canvas id="votePieChart" style="max-height:260px;"></canvas>
+                {% else %}
+                <div class="text-center text-muted py-5">
+                    <i class="bi bi-bar-chart display-4 d-block mb-2 opacity-25"></i>
+                    No votes cast yet
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="admin-card h-100">
+            <div class="admin-card-header">
+                <h5><i class="bi bi-activity me-2"></i>Recent Activity</h5>
+                <a href="{{ url_for('admin.logs') }}" class="btn btn-sm btn-outline-secondary">View All</a>
+            </div>
+            <div class="admin-card-body p-0">
+                <div class="activity-log-list">
+                    {% for log in recent_logs[:12] %}
+                    <div class="activity-log-item">
+                        <div class="log-dot log-dot-{{ 'success' if 'VOTE' in log.action else 'info' if 'LOGIN' in log.action else 'warning' }}"></div>
+                        <div class="log-content">
+                            <div class="log-action">
+                                <span class="log-badge badge-{{ 'success' if 'VOTE' in log.action else 'info' if 'LOGIN' in log.action else 'secondary' }}">
+                                    {{ log.action }}
+                                </span>
+                                <span class="log-user">{{ log.full_name or 'System' }}</span>
+                            </div>
+                            <div class="log-details">{{ log.details or '' }}</div>
+                        </div>
+                        <div class="log-time">{{ log.created_at[-8:] if log.created_at else '' }}</div>
+                    </div>
+                    {% else %}
+                    <div class="text-center text-muted py-4">No activity yet</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Quick Actions ─────────────────────────────────────────── -->
+<div class="admin-card">
+    <div class="admin-card-header">
+        <h5><i class="bi bi-lightning-fill me-2"></i>Quick Actions</h5>
+    </div>
+    <div class="admin-card-body">
+        <div class="row g-3">
+            <div class="col-sm-6 col-md-3">
+                <a href="{{ url_for('admin.users') }}" class="quick-action-btn">
+                    <i class="bi bi-people-fill"></i>
+                    <span>Manage Voters</span>
+                </a>
+            </div>
+            <div class="col-sm-6 col-md-3">
+                <a href="{{ url_for('admin.results') }}" class="quick-action-btn">
+                    <i class="bi bi-bar-chart-fill"></i>
+                    <span>View Results</span>
+                </a>
+            </div>
+            <div class="col-sm-6 col-md-3">
+                <a href="{{ url_for('admin.logs') }}" class="quick-action-btn">
+                    <i class="bi bi-journal-text"></i>
+                    <span>Activity Logs</span>
+                </a>
+            </div>
+            <div class="col-sm-6 col-md-3">
+                <a href="{{ url_for('index') }}" class="quick-action-btn">
+                    <i class="bi bi-globe"></i>
+                    <span>Public Site</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+{% if total_votes > 0 %}
+<script>
+// Fetch results and render pie chart
+fetch('{{ url_for("admin.api_results") }}')
+  .then(r => r.json())
+  .then(data => {
+    const ctx = document.getElementById('votePieChart');
+    if (!ctx) return;
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: data.map(d => d.name),
+            datasets: [{
+                data: data.map(d => d.vote_count),
+                backgroundColor: ['#3b82f6','#22c55e','#f59e0b','#ec4899','#8b5cf6','#06b6d4'],
+                borderWidth: 3,
+                borderColor: '#1e293b',
+                hoverOffset: 10
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { color: '#94a3b8', padding: 15, font: { family: 'Sora' } }
+                }
+            },
+            cutout: '60%'
+        }
+    });
+  });
+</script>
+{% endif %}
+{% endblock %}

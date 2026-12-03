@@ -1,0 +1,79 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Voters – VoteX Admin{% endblock %}
+{% block page_title %}Registered Voters{% endblock %}
+
+{% block content %}
+<div class="admin-card">
+    <div class="admin-card-header">
+        <h5><i class="bi bi-people-fill me-2"></i>All Registered Voters
+            <span class="badge bg-primary ms-2">{{ users|length }}</span>
+        </h5>
+        <div class="d-flex gap-2">
+            <input type="text" class="form-control form-control-sm" id="userSearch"
+                   placeholder="Search voters..." style="width:220px;">
+        </div>
+    </div>
+    <div class="admin-card-body p-0">
+        <div class="table-responsive">
+            <table class="table admin-table mb-0" id="usersTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Voter ID</th>
+                        <th>Age</th>
+                        <th>Registered</th>
+                        <th>Status</th>
+                        <th>Face</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td class="text-muted">{{ loop.index }}</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="table-avatar">{{ user.full_name[0].upper() }}</div>
+                                {{ user.full_name }}
+                            </div>
+                        </td>
+                        <td class="text-muted small">{{ user.email }}</td>
+                        <td><code class="voter-id-code">{{ user.voter_id }}</code></td>
+                        <td>{{ user.age }}</td>
+                        <td class="text-muted small">{{ user.created_at[:16] if user.created_at else '' }}</td>
+                        <td>
+                            {% if user.has_voted %}
+                            <span class="badge bg-success">Voted</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Pending</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if user.is_verified %}
+                            <span class="badge bg-info"><i class="bi bi-camera me-1"></i>Yes</span>
+                            {% else %}
+                            <span class="badge bg-outline">No</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="8" class="text-center text-muted py-4">No voters registered yet</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.getElementById('userSearch').addEventListener('input', function() {
+    const q = this.value.toLowerCase();
+    document.querySelectorAll('#usersTable tbody tr').forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+});
+</script>
+{% endblock %}

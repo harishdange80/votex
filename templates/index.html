@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}VoteX – AI Powered Voting System{% endblock %}
+
+{% block content %}
+
+<!-- ── Hero Section ───────────────────────────────────────────── -->
+<section class="hero-section">
+    <div class="hero-bg-grid"></div>
+    <div class="container position-relative">
+        <div class="row align-items-center min-vh-90">
+            <div class="col-lg-6 hero-text-col">
+                <div class="hero-badge animate-fade-up">
+                    <i class="bi bi-shield-check"></i>
+                    <span>Secured by AI Face Recognition</span>
+                </div>
+                <h1 class="hero-title animate-fade-up" style="animation-delay:0.1s">
+                    The Future of<br>
+                    <span class="gradient-text">Democratic</span><br>
+                    Voting is Here
+                </h1>
+                <p class="hero-subtitle animate-fade-up" style="animation-delay:0.2s">
+                    VoteX combines cutting-edge AI face recognition with cryptographic security to deliver a transparent, tamper-proof, and accessible digital voting experience.
+                </p>
+                <div class="hero-ctas animate-fade-up" style="animation-delay:0.3s">
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-hero-primary">
+                        <i class="bi bi-person-plus me-2"></i>Register to Vote
+                    </a>
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-hero-secondary">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Login
+                    </a>
+                </div>
+                <div class="hero-stats animate-fade-up" style="animation-delay:0.4s">
+                    <div class="stat-item">
+                        <span class="stat-num">99.9%</span>
+                        <span class="stat-label">Accuracy</span>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <span class="stat-num">&lt; 2s</span>
+                        <span class="stat-label">Verification</span>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <span class="stat-num">0</span>
+                        <span class="stat-label">Duplicate Votes</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 hero-visual-col animate-fade-left" style="animation-delay:0.2s">
+                <div class="hero-visual">
+                    <div class="face-scan-visual">
+                        <div class="scan-circle outer"></div>
+                        <div class="scan-circle middle"></div>
+                        <div class="scan-circle inner"></div>
+                        <div class="scan-face-icon">
+                            <i class="bi bi-person-bounding-box"></i>
+                        </div>
+                        <div class="scan-line"></div>
+                        <div class="scan-corner tl"></div>
+                        <div class="scan-corner tr"></div>
+                        <div class="scan-corner bl"></div>
+                        <div class="scan-corner br"></div>
+                        <div class="scan-dots">
+                            <span class="dot d1"></span>
+                            <span class="dot d2"></span>
+                            <span class="dot d3"></span>
+                            <span class="dot d4"></span>
+                            <span class="dot d5"></span>
+                            <span class="dot d6"></span>
+                        </div>
+                    </div>
+                    <div class="verify-badge-float">
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>Identity Verified</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── Features Section ───────────────────────────────────────── -->
+<section class="features-section">
+    <div class="container">
+        <div class="section-header text-center mb-5">
+            <span class="section-tag">Why VoteX?</span>
+            <h2 class="section-title">Built for Security,<br>Designed for Everyone</h2>
+        </div>
+        <div class="row g-4">
+            {% set features = [
+                ('bi-person-bounding-box', 'face', 'AI Face Recognition', 'Biometric identity verification using deep learning — no ID cards, no passwords needed at the booth.'),
+                ('bi-shield-lock-fill', 'security', 'Tamper-Proof Security', 'Bcrypt-hashed passwords, session management, and one-vote enforcement prevent any manipulation.'),
+                ('bi-lightning-charge-fill', 'speed', 'Instant Verification', 'Face recognition completes in under 2 seconds with 99.9% accuracy using state-of-the-art models.'),
+                ('bi-phone-fill', 'mobile', 'Fully Responsive', 'Vote from any device — desktop, tablet, or mobile. Built with modern responsive design.'),
+                ('bi-graph-up-arrow', 'results', 'Real-time Results', 'Administrators get live result dashboards with beautiful charts and detailed audit logs.'),
+                ('bi-people-fill', 'access', 'Universal Access', 'Simple, guided interface with clear instructions — designed for voters of all technical backgrounds.'),
+            ] %}
+            {% for icon, cls, title, desc in features %}
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card feature-{{ cls }}">
+                    <div class="feature-icon">
+                        <i class="bi {{ icon }}"></i>
+                    </div>
+                    <h3 class="feature-title">{{ title }}</h3>
+                    <p class="feature-desc">{{ desc }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ── How It Works ───────────────────────────────────────────── -->
+<section class="steps-section">
+    <div class="container">
+        <div class="section-header text-center mb-5">
+            <span class="section-tag">Process</span>
+            <h2 class="section-title">Vote in 4 Simple Steps</h2>
+        </div>
+        <div class="steps-timeline">
+            {% set steps = [
+                ('01', 'bi-person-plus', 'Register', 'Create your account with your details and capture your face photo using the webcam.'),
+                ('02', 'bi-box-arrow-in-right', 'Login', 'Sign in securely with your email and password.'),
+                ('03', 'bi-camera', 'Verify Face', 'Our AI scans your face and matches it against your registered photo.'),
+                ('04', 'bi-check2-all', 'Cast Vote', 'Select your candidate and submit your one-time secure vote.'),
+            ] %}
+            {% for num, icon, title, desc in steps %}
+            <div class="step-item">
+                <div class="step-number">{{ num }}</div>
+                <div class="step-content">
+                    <div class="step-icon-wrap">
+                        <i class="bi {{ icon }}"></i>
+                    </div>
+                    <h4>{{ title }}</h4>
+                    <p>{{ desc }}</p>
+                </div>
+                {% if not loop.last %}<div class="step-connector"></div>{% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ── CTA Section ────────────────────────────────────────────── -->
+<section class="cta-section">
+    <div class="container">
+        <div class="cta-card text-center">
+            <h2 class="cta-title">Ready to Make Your Voice Heard?</h2>
+            <p class="cta-subtitle">Register now and participate in a secure, transparent election.</p>
+            <a href="{{ url_for('auth.register') }}" class="btn btn-cta-main">
+                <i class="bi bi-person-plus me-2"></i>Register to Vote Now
+            </a>
+            <div class="cta-note mt-3">
+                <i class="bi bi-info-circle me-1"></i>
+                Must be 18 years or older to register
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

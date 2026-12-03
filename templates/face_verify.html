@@ -1,0 +1,303 @@
+{% extends "base.html" %}
+{% block title %}Face Verification – VoteX{% endblock %}
+
+{% block content %}
+<section class="verify-section py-5">
+<div class="container">
+<div class="row justify-content-center">
+<div class="col-lg-7 col-xl-6">
+
+    <div class="verify-card">
+        <!-- Header -->
+        <div class="verify-header text-center mb-4">
+            <div class="verify-icon-wrap">
+                <i class="bi bi-person-bounding-box"></i>
+            </div>
+            <h2 class="verify-title">Face Verification</h2>
+            <p class="verify-subtitle">Confirm your identity before voting</p>
+            {% if not face_recognition_available %}
+            <div class="alert alert-warning py-2 small mt-2 mb-0">
+                <i class="bi bi-exclamation-triangle me-1"></i>
+                <strong>Demo Mode:</strong> face_recognition not installed. Auto-matching enabled for testing.
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Progress Steps -->
+        <div class="verify-steps mb-4">
+            <div class="vstep vstep-done" id="vstep1">
+                <div class="vstep-num"><i class="bi bi-check"></i></div>
+                <span>Logged In</span>
+            </div>
+            <div class="vstep-line active"></div>
+            <div class="vstep vstep-active" id="vstep2">
+                <div class="vstep-num">2</div>
+                <span>Verify Face</span>
+            </div>
+            <div class="vstep-line" id="line3"></div>
+            <div class="vstep" id="vstep3">
+                <div class="vstep-num">3</div>
+                <span>Cast Vote</span>
+            </div>
+        </div>
+
+        <!-- Webcam Area -->
+        <div class="verify-webcam-container" id="webcamContainer">
+            <div class="verify-webcam-placeholder" id="webcamPlaceholder">
+                <i class="bi bi-camera-video"></i>
+                <p>Camera not active</p>
+                <small>Click "Start Verification" to begin</small>
+            </div>
+            <video id="webcamVideo" autoplay playsinline style="display:none;"></video>
+            <canvas id="captureCanvas" style="display:none;"></canvas>
+
+            <!-- Scan overlay -->
+            <div class="verify-scan-overlay" id="scanOverlay" style="display:none;">
+                <div class="scan-frame-verify">
+                    <div class="scan-corner tl"></div>
+                    <div class="scan-corner tr"></div>
+                    <div class="scan-corner bl"></div>
+                    <div class="scan-corner br"></div>
+                    <div class="scan-face-target"></div>
+                </div>
+                <div class="scan-line-anim"></div>
+                <div class="scan-status-text">Scanning...</div>
+            </div>
+
+            <!-- Result overlay -->
+            <div class="verify-result-overlay" id="resultOverlay" style="display:none;">
+                <div class="result-icon" id="resultIcon"></div>
+                <div class="result-text" id="resultText"></div>
+            </div>
+        </div>
+
+        <!-- Confidence meter (shown after scan) -->
+        <div id="confidenceMeter" style="display:none;" class="confidence-meter mt-3">
+            <div class="d-flex justify-content-between mb-1">
+                <small>Match Confidence</small>
+                <small id="confidenceVal">0%</small>
+            </div>
+            <div class="progress confidence-bar">
+                <div class="progress-bar" id="confidenceBar" style="width:0%"></div>
+            </div>
+        </div>
+
+        <!-- User Info (shown on success) -->
+        <div id="verifiedUserInfo" style="display:none;" class="verified-user-info mt-3">
+            <div class="d-flex align-items-center gap-3">
+                <div class="verified-avatar"><i class="bi bi-person-check"></i></div>
+                <div>
+                    <div class="verified-name" id="verifiedName"></div>
+                    <div class="verified-id" id="verifiedVoterId"></div>
+                </div>
+                <div class="ms-auto">
+                    <span class="badge bg-success px-3 py-2">
+                        <i class="bi bi-shield-check me-1"></i>VERIFIED
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="verify-controls mt-4">
+            <button type="button" class="btn btn-verify-start w-100 mb-3" id="startVerifyBtn">
+                <i class="bi bi-camera-video me-2"></i>Start Verification
+            </button>
+
+            <button type="button" class="btn btn-scan w-100 mb-3" id="scanBtn" style="display:none;">
+                <span class="spinner-border spinner-border-sm me-2" style="display:none;" id="scanSpinner"></span>
+                <i class="bi bi-person-bounding-box me-2" id="scanBtnIcon"></i>
+                <span id="scanBtnText">Scan My Face</span>
+            </button>
+
+            <button type="button" class="btn btn-retry w-100 mb-3" id="retryBtn" style="display:none;">
+                <i class="bi bi-arrow-clockwise me-2"></i>Try Again
+            </button>
+
+            <a href="{{ url_for('vote.cast_vote_page') }}" class="btn btn-proceed-verified w-100"
+               id="proceedBtn" style="display:none;">
+                <i class="bi bi-check2-circle me-2"></i>Proceed to Vote
+                <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+
+            <a href="{{ url_for('vote.dashboard') }}" class="btn btn-link text-muted w-100 mt-2">
+                <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+            </a>
+        </div>
+
+        <!-- Security Notice -->
+        <div class="security-notice mt-4">
+            <i class="bi bi-shield-lock me-2"></i>
+            Your biometric data is processed locally and never shared with third parties.
+        </div>
+    </div>
+
+</div>
+</div>
+</div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/webcam.js') }}"></script>
+<script>
+const FACE_RECOGNITION_AVAILABLE = {{ 'true' if face_recognition_available else 'false' }};
+const webcam = new VoteXWebcam('webcamVideo', 'captureCanvas');
+let verifyAttempts = 0;
+const MAX_ATTEMPTS = 3;
+
+// ── Start camera ───────────────────────────────────────────────
+document.getElementById('startVerifyBtn').addEventListener('click', async () => {
+    const started = await webcam.start();
+    if (started) {
+        document.getElementById('webcamPlaceholder').style.display = 'none';
+        document.getElementById('webcamVideo').style.display = 'block';
+        document.getElementById('startVerifyBtn').style.display = 'none';
+        document.getElementById('scanBtn').style.display = 'block';
+    } else {
+        showToast('Camera access denied. Please allow permissions and refresh.', 'danger');
+    }
+});
+
+// ── Scan face ──────────────────────────────────────────────────
+document.getElementById('scanBtn').addEventListener('click', async () => {
+    if (verifyAttempts >= MAX_ATTEMPTS) {
+        showToast('Maximum attempts reached. Please contact support.', 'danger');
+        return;
+    }
+    verifyAttempts++;
+    setScanningState(true);
+
+    // Show scan animation
+    const scanOverlay = document.getElementById('scanOverlay');
+    scanOverlay.style.display = 'flex';
+    await sleep(2000);
+
+    // Capture frame
+    const base64 = webcam.capture();
+    scanOverlay.style.display = 'none';
+
+    if (!base64) {
+        setScanningState(false);
+        showToast('Capture failed. Please ensure camera is active.', 'danger');
+        return;
+    }
+
+    // Send to server for verification
+    try {
+        const res = await fetch('{{ url_for("vote.verify_face_post") }}', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({face_data: base64})
+        });
+        const data = await res.json();
+        setScanningState(false);
+
+        if (data.verified) {
+            showVerified(data);
+        } else {
+            showUnverified(data);
+        }
+    } catch (err) {
+        setScanningState(false);
+        showToast('Server error. Please try again.', 'danger');
+    }
+});
+
+// ── Retry ──────────────────────────────────────────────────────
+document.getElementById('retryBtn').addEventListener('click', () => {
+    document.getElementById('resultOverlay').style.display = 'none';
+    document.getElementById('verifiedUserInfo').style.display = 'none';
+    document.getElementById('confidenceMeter').style.display = 'none';
+    document.getElementById('retryBtn').style.display = 'none';
+    document.getElementById('proceedBtn').style.display = 'none';
+    document.getElementById('scanBtn').style.display = 'block';
+
+    const line3 = document.getElementById('line3');
+    line3.className = 'vstep-line';
+    document.getElementById('vstep3').className = 'vstep';
+});
+
+// ── State helpers ──────────────────────────────────────────────
+function setScanningState(scanning) {
+    const btn = document.getElementById('scanBtn');
+    const spinner = document.getElementById('scanSpinner');
+    const icon = document.getElementById('scanBtnIcon');
+    const text = document.getElementById('scanBtnText');
+    btn.disabled = scanning;
+    spinner.style.display = scanning ? 'inline-block' : 'none';
+    icon.style.display    = scanning ? 'none'         : 'inline-block';
+    text.textContent = scanning ? 'Scanning...' : 'Scan My Face';
+}
+
+function showVerified(data) {
+    // Update steps
+    document.getElementById('line3').className = 'vstep-line active';
+    document.getElementById('vstep3').className = 'vstep vstep-done';
+
+    // Show result overlay briefly
+    const overlay = document.getElementById('resultOverlay');
+    overlay.style.display = 'flex';
+    document.getElementById('resultIcon').innerHTML = '<i class="bi bi-check-circle-fill text-success"></i>';
+    document.getElementById('resultText').textContent = 'Identity Verified!';
+    overlay.className = 'verify-result-overlay result-success';
+
+    setTimeout(() => { overlay.style.display = 'none'; }, 1500);
+
+    // Show confidence
+    showConfidence(data.confidence, true);
+
+    // Show user info
+    if (data.user) {
+        document.getElementById('verifiedName').textContent = data.user.name;
+        document.getElementById('verifiedVoterId').textContent = 'ID: ' + data.user.voter_id;
+        document.getElementById('verifiedUserInfo').style.display = 'flex';
+    }
+
+    // Show proceed button
+    document.getElementById('scanBtn').style.display = 'none';
+    document.getElementById('proceedBtn').style.display = 'block';
+}
+
+function showUnverified(data) {
+    const overlay = document.getElementById('resultOverlay');
+    overlay.style.display = 'flex';
+    document.getElementById('resultIcon').innerHTML = '<i class="bi bi-x-circle-fill text-danger"></i>';
+    document.getElementById('resultText').textContent = 'Unauthorized Access';
+    overlay.className = 'verify-result-overlay result-fail';
+    setTimeout(() => { overlay.style.display = 'none'; }, 2000);
+
+    showConfidence(data.confidence || 0, false);
+
+    const remaining = MAX_ATTEMPTS - verifyAttempts;
+    if (remaining > 0) {
+        showToast(`${data.message} (${remaining} attempt${remaining>1?'s':''} remaining)`, 'danger');
+        document.getElementById('retryBtn').style.display = 'block';
+        document.getElementById('scanBtn').style.display = 'none';
+    } else {
+        showToast('All attempts used. Please contact an administrator.', 'danger');
+    }
+}
+
+function showConfidence(val, success) {
+    const meter = document.getElementById('confidenceMeter');
+    meter.style.display = 'block';
+    const bar = document.getElementById('confidenceBar');
+    const valEl = document.getElementById('confidenceVal');
+    bar.style.width = val + '%';
+    valEl.textContent = val + '%';
+    bar.className = 'progress-bar ' + (success ? 'bg-success' : 'bg-danger');
+}
+
+function showToast(msg, type) {
+    const el = document.createElement('div');
+    el.className = `alert alert-${type} flash-alert position-fixed top-0 start-50 translate-middle-x mt-3`;
+    el.style.zIndex = '9999';
+    el.innerHTML = msg;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 4000);
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+</script>
+{% endblock %}

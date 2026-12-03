@@ -1,0 +1,130 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Results – VoteX Admin{% endblock %}
+{% block page_title %}Election Results{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+
+<form action="{{ url_for('admin.reset_results') }}" method="POST" 
+      onsubmit="return confirm('Are you sure? All votes will be deleted!');">
+
+    <button type="submit" 
+        style="background:red; color:white; padding:10px; border:none; border-radius:5px;">
+        Reset Results
+    </button>
+</form>
+
+<!-- ── Summary Banner ────────────────────────────────────────── -->
+<div class="results-summary mb-4">
+    <div class="rs-total">
+        <i class="bi bi-check2-all me-2"></i>
+        Total Votes Cast: <strong>{{ total_votes }}</strong>
+    </div>
+    {% if total_votes > 0 and results %}
+    <div class="rs-leader">
+        <i class="bi bi-trophy-fill me-2 text-warning"></i>
+        Leading: <strong>{{ results[0].name }}</strong> — {{ results[0].vote_count }} votes ({{ results[0].percentage }}%)
+    </div>
+    {% endif %}
+</div>
+
+<!-- ── Bar Chart ─────────────────────────────────────────────── -->
+<div class="admin-card mb-4">
+    <div class="admin-card-header">
+        <h5><i class="bi bi-bar-chart-fill me-2"></i>Vote Count by Candidate</h5>
+    </div>
+    <div class="admin-card-body">
+        {% if total_votes > 0 %}
+        <canvas id="resultsBar" style="max-height:320px;"></canvas>
+        {% else %}
+        <div class="text-center text-muted py-5">
+            <i class="bi bi-bar-chart display-4 d-block mb-2 opacity-25"></i>
+            No votes have been cast yet
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- ── Candidate Result Cards ─────────────────────────────────── -->
+{% if total_votes > 0 %}
+<div class="row g-4">
+    {% for r in results %}
+    <div class="col-md-6 col-lg-3">
+        <div class="result-card {{ 'result-leader' if loop.first }}">
+            {% if loop.first %}
+            <div class="result-rank-badge gold">
+                <i class="bi bi-trophy-fill me-1"></i>#1
+            </div>
+            {% elif loop.index == 2 %}
+            <div class="result-rank-badge silver">#2</div>
+            {% elif loop.index == 3 %}
+            <div class="result-rank-badge bronze">#3</div>
+            {% endif %}
+
+            <img src="{{ url_for('static', filename='images/candidates/' + r.photo) }}"
+                 class="result-photo"
+                 alt="{{ r.name }}"
+                 onerror="this.src='{{ url_for('static', filename='images/candidates/default.png') }}'">
+
+            <div class="result-symbol">{{ r.symbol }}</div>
+            <h4 class="result-name">{{ r.name }}</h4>
+            <div class="result-party text-muted small mb-3">{{ r.party }}</div>
+
+            <div class="result-votes">{{ r.vote_count }}</div>
+            <div class="text-muted small mb-2">votes</div>
+
+            <div class="result-pct-bar">
+                <div class="result-pct-fill" style="width:{{ r.percentage }}%"></div>
+            </div>
+            <div class="result-pct-label">{{ r.percentage }}%</div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_scripts %}
+{% if total_votes > 0 %}
+<script>
+const labels = [{% for r in results %}"{{ r.name }}"{% if not loop.last %},{% endif %}{% endfor %}];
+const votes  = [{% for r in results %}{{ r.vote_count }}{% if not loop.last %},{% endif %}{% endfor %}];
+const colors = ['#3b82f6','#22c55e','#f59e0b','#ec4899','#8b5cf6','#06b6d4'];
+
+new Chart(document.getElementById('resultsBar'), {
+    type: 'bar',
+    data: {
+        labels: labels,
+        datasets: [{
+            label: 'Votes',
+            data: votes,
+            backgroundColor: colors,
+            borderRadius: 8,
+            borderSkipped: false,
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { display: false }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: { color: '#94a3b8', stepSize: 1 },
+                grid: { color: 'rgba(255,255,255,0.05)' }
+            },
+            x: {
+                ticks: { color: '#94a3b8' },
+                grid: { display: false }
+            }
+        }
+    }
+});
+</script>
+{% endif %}
+{% endblock %}

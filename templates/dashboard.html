@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Dashboard – VoteX{% endblock %}
+
+{% block content %}
+<section class="dashboard-section py-5">
+<div class="container">
+
+    <!-- ── Welcome Banner ───────────────────────────────────── -->
+    <div class="welcome-banner mb-5">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="user-avatar-lg">
+                        {{ session.get('user_name', 'V')[0].upper() }}
+                    </div>
+                    <div>
+                        <h2 class="welcome-title mb-1">
+                            Welcome, {{ session.get('user_name', 'Voter') }}
+                        </h2>
+                        <div class="voter-id-display">
+                            <i class="bi bi-person-badge me-1"></i>
+                            Voter ID: <strong>{{ session.get('voter_id', '') }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                {% if session.get('has_voted') %}
+                <div class="voted-badge">
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    Vote Cast
+                </div>
+                {% else %}
+                <div class="not-voted-badge">
+                    <i class="bi bi-hourglass-split me-2"></i>
+                    Pending Vote
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Stats Row ──────────────────────────────────────────── -->
+    <div class="row g-3 mb-5">
+        <div class="col-sm-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-icon text-primary"><i class="bi bi-people-fill"></i></div>
+                <div class="stat-info">
+                    <span class="stat-value">{{ candidates|length }}</span>
+                    <span class="stat-name">Candidates</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-icon text-success"><i class="bi bi-check2-all"></i></div>
+                <div class="stat-info">
+                    <span class="stat-value">{{ total_votes }}</span>
+                    <span class="stat-name">Votes Cast</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-icon text-warning">
+                    <i class="bi bi-{% if session.get('has_voted') %}check-circle-fill{% else %}hourglass-split{% endif %}"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value">{{ 'Voted' if session.get('has_voted') else 'Pending' }}</span>
+                    <span class="stat-name">Your Status</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-icon text-info">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value">Secure</span>
+                    <span class="stat-name">AI Verified</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Candidates Section ─────────────────────────────────── -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="section-heading mb-0">
+            <i class="bi bi-people me-2"></i>Candidates
+        </h3>
+        {% if not session.get('has_voted') %}
+        <a href="{{ url_for('vote.verify_face') }}" class="btn btn-proceed-vote">
+            <i class="bi bi-cast me-2"></i>Proceed to Vote
+            <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="row g-4 mb-5">
+        {% for candidate in candidates %}
+        <div class="col-md-6 col-lg-3">
+            <div class="candidate-card">
+                <div class="candidate-photo-wrap">
+                    <img src="{{ url_for('static', filename='images/candidates/' + candidate.photo) }}"
+                         alt="{{ candidate.name }}"
+                         onerror="this.src='{{ url_for('static', filename='images/candidates/default.png') }}'">
+                    <div class="candidate-symbol">{{ candidate.symbol }}</div>
+                </div>
+                <div class="candidate-info">
+                    <h4 class="candidate-name">{{ candidate.name }}</h4>
+                    <div class="candidate-party">
+                        <i class="bi bi-flag me-1"></i>{{ candidate.party }}
+                    </div>
+                    <p class="candidate-desc">{{ candidate.description[:120] }}...</p>
+                </div>
+                {% if not session.get('has_voted') %}
+                <div class="candidate-card-footer">
+                    <a href="{{ url_for('vote.verify_face') }}"
+                       class="btn btn-vote-candidate w-100">
+                        <i class="bi bi-check2-square me-1"></i>Vote for this candidate
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- ── Vote CTA or Already Voted ─────────────────────────── -->
+    {% if not session.get('has_voted') %}
+    <div class="vote-cta-banner text-center">
+        <i class="bi bi-cast display-4 mb-3 d-block"></i>
+        <h3>Ready to Cast Your Vote?</h3>
+        <p class="text-muted mb-4">Complete face verification to proceed to the ballot</p>
+        <a href="{{ url_for('vote.verify_face') }}" class="btn btn-proceed-vote-lg">
+            <i class="bi bi-camera me-2"></i>Start Face Verification
+        </a>
+    </div>
+    {% else %}
+    <div class="already-voted-banner text-center">
+        <i class="bi bi-check-circle-fill display-4 mb-3 d-block text-success"></i>
+        <h3 class="text-success">Your Vote Has Been Recorded!</h3>
+        <p class="text-muted">Thank you for participating in this election.</p>
+        <a href="{{ url_for('vote.already_voted') }}" class="btn btn-outline-success mt-2">
+            <i class="bi bi-receipt me-2"></i>View Vote Receipt
+        </a>
+    </div>
+    {% endif %}
+
+</div>
+</section>
+{% endblock %}

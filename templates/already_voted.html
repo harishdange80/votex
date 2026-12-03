@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Vote Receipt – VoteX{% endblock %}
+
+{% block content %}
+<section class="receipt-section py-5">
+<div class="container">
+<div class="row justify-content-center">
+<div class="col-md-6 col-lg-5">
+
+    <div class="receipt-card">
+        <div class="receipt-header text-center">
+            <i class="bi bi-receipt display-4 text-primary mb-2 d-block"></i>
+            <h3>Vote Receipt</h3>
+            <p class="text-muted">Your vote has been recorded</p>
+        </div>
+
+        <div class="receipt-body">
+            {% if user %}
+            <div class="receipt-row">
+                <span class="receipt-label"><i class="bi bi-person me-2"></i>Voter</span>
+                <span class="receipt-value">{{ user.full_name }}</span>
+            </div>
+            <div class="receipt-row">
+                <span class="receipt-label"><i class="bi bi-person-badge me-2"></i>Voter ID</span>
+                <span class="receipt-value font-mono">{{ user.voter_id }}</span>
+            </div>
+            {% endif %}
+            {% if vote %}
+            <div class="receipt-row">
+                <span class="receipt-label"><i class="bi bi-check-circle me-2"></i>Voted For</span>
+                <span class="receipt-value">{{ vote.cname }}</span>
+            </div>
+            <div class="receipt-row">
+                <span class="receipt-label"><i class="bi bi-flag me-2"></i>Party</span>
+                <span class="receipt-value">{{ vote.party }}</span>
+            </div>
+            <div class="receipt-row">
+                <span class="receipt-label"><i class="bi bi-clock me-2"></i>Voted At</span>
+                <span class="receipt-value">{{ vote.voted_at }}</span>
+            </div>
+            {% endif %}
+            <div class="receipt-row">
+                <span class="receipt-label"><i class="bi bi-shield-check me-2"></i>Status</span>
+                <span class="badge bg-success px-3 py-2">Recorded</span>
+            </div>
+        </div>
+
+        <div class="receipt-footer text-center mt-3">
+            <small class="text-muted">
+                <i class="bi bi-lock me-1"></i>
+                Your vote is confidential and securely stored
+            </small>
+            <div class="mt-3">
+                <a href="{{ url_for('vote.dashboard') }}" class="btn btn-outline-primary">
+                    <i class="bi bi-house me-2"></i>Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div>
+</div>
+</div>
+</section>
+{% endblock %}
