@@ -87,17 +87,13 @@ def verify_face_post():
     )
 
     if not user or not user['face_image']:
-        # No stored face → allow through (for users registered without face)
-        session['face_verified'] = True
-        log_activity(session['user_id'], 'FACE_VERIFY_SKIP',
-                     'No stored face encoding — skipping verification',
+        log_activity(session['user_id'], 'FACE_VERIFY_FAIL',
+                     'No stored face encoding — verification denied',
                      request.remote_addr)
         return jsonify({
-            'verified': True,
-            'confidence': 100,
-            'message': 'No face data on file. Proceeding without verification.',
-            'user': {'name': user['full_name'], 'voter_id': user['voter_id']}
-        })
+            'verified': False,
+            'message': 'No face data is on file. Contact an administrator.'
+        }), 403
 
     stored_encoding = json.loads(user['face_image'])
 
