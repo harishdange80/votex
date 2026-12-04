@@ -2,20 +2,21 @@
 
 A Flask + SQLite student project exploring voter registration, authentication, webcam face capture, and an admin dashboard.
 
-> **Security notice:** This is an educational prototype only. It is not suitable for real elections or sensitive personal data. The optional face-recognition dependency has a demo fallback that does not verify identity. Biometric matching in this project is not liveness detection.
+> **Security notice:** This is an educational prototype only. It is not suitable for real elections or sensitive personal data. Voter registration and voting are denied when face verification is unavailable. Biometric matching in this project is not liveness detection.
 
 ## Stack
 - Python, Flask, SQLite
 - HTML, CSS, JavaScript, Bootstrap
-- Optional OpenCV and face_recognition packages
+- OpenCV and face_recognition for face verification
 
 ## Run locally
 1. Install Python 3.9+ and create a virtual environment.
 2. Install dependencies:
    ```bash
    pip install -r requirements.txt
+   pip install face_recognition opencv-python
    ```
-3. Copy `.env.example` to `.env`, then replace all placeholders with unique local values.
+3. Copy `.env.example` to `.env`, then set a unique signing key and administrator credentials.
 4. Start the app:
    ```bash
    python app.py
