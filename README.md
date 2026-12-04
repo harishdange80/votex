@@ -25,7 +25,7 @@ A Flask + SQLite student project exploring voter registration, authentication, w
 The app refuses to start without a Flask signing key and administrator username/password. Do not commit your real `.env` file or reuse passwords.
 
 ## Current limitations
-- When face-recognition libraries are unavailable, the demo fallback accepts face checks; do not use this mode for identity assurance.
+- Face recognition must be installed for voter registration and verification; the app denies face checks when the dependency is unavailable or no face encoding is stored.
 - This project has not been security-audited and must not be deployed as a real voting service.
 - Face matching does not provide liveness detection or election-grade integrity guarantees.
 
