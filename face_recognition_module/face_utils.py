@@ -18,7 +18,7 @@ except ImportError:
     FACE_RECOGNITION_AVAILABLE = False
     logging.warning(
         "face_recognition or cv2 not installed. "
-        "Face recognition will run in DEMO MODE. "
+        "Face verification will be unavailable until the optional packages are installed. "
         "Install with: pip install face_recognition opencv-python"
     )
 
