@@ -6,14 +6,15 @@ Main Application Entry Point
 import os
 
 from dotenv import load_dotenv
+
+load_dotenv()
+
 from flask import Flask, render_template, session, redirect, url_for
 from config import Config
 from models.database import init_db
 from routes.auth import auth_bp
 from routes.vote import vote_bp
 from routes.admin import admin_bp
-
-load_dotenv()
 
 
 def create_app():
@@ -41,7 +42,6 @@ def create_app():
     with app.app_context():
         init_db()
 
-    # Register blueprints
     app.register_blueprint(auth_bp, url_prefix="/auth")
     app.register_blueprint(vote_bp, url_prefix="/vote")
     app.register_blueprint(admin_bp, url_prefix="/admin")
