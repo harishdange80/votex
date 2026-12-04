@@ -22,7 +22,7 @@ A Flask + SQLite student project exploring voter registration, authentication, w
    ```
 5. Open http://127.0.0.1:5000.
 
-The app refuses to start without a Flask signing key and administrator username/password. Do not commit your real `.env` file or reuse passwords.
+The app refuses to start without a Flask signing key and administrator username/password. Do not commit your real `.env` file or reuse passwords. The face-recognition packages are required for registration and verification; without them those checks fail closed.
 
 ## Current limitations
 - Face recognition must be installed for voter registration and verification; the app denies face checks when the dependency is unavailable or no face encoding is stored.
