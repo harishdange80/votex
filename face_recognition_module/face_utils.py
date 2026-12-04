@@ -65,8 +65,8 @@ def extract_face_encoding(image_data):
         numpy array (128,) face encoding or None if no face detected
     """
     if not FACE_RECOGNITION_AVAILABLE:
-        logger.warning("face_recognition not available — returning demo encoding")
-        return np.random.rand(128).tolist()   # Demo mode
+        logger.error("Face recognition is unavailable; refusing to create a demo encoding")
+        return None
 
     try:
         # Load image from path or base64
@@ -152,12 +152,10 @@ def recognize_face(captured_base64, stored_encoding_list, tolerance=0.5):
             - message (str)
     """
     if not FACE_RECOGNITION_AVAILABLE:
-        # Demo mode: always return matched for testing
         return {
-            'matched': True,
-            'confidence': 0.95,
-            'message': 'DEMO MODE: Face recognition libraries not installed. '
-                       'Install face_recognition and opencv-python for real verification.'
+            'matched': False,
+            'confidence': 0.0,
+            'message': 'Face verification unavailable. Install face_recognition and opencv-python.'
         }
 
     try:
@@ -204,7 +202,11 @@ def validate_face_in_image(base64_string):
         dict with keys: valid (bool), count (int), message (str)
     """
     if not FACE_RECOGNITION_AVAILABLE:
-        return {'valid': True, 'count': 1, 'message': 'Demo mode: face assumed valid'}
+        return {
+            'valid': False,
+            'count': 0,
+            'message': 'Face verification unavailable. Install face_recognition and opencv-python.'
+        }
 
     try:
         img_bgr = decode_base64_image(base64_string)
