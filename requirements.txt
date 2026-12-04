@@ -3,12 +3,9 @@
 Flask==3.0.0
 Werkzeug==3.0.1
 
-# Face recognition (optional – app runs in demo mode without these)
-# Uncomment to enable real AI face recognition:
-# face_recognition==1.3.0
-# opencv-python==4.9.0.80
-# numpy==1.26.4
-# dlib==19.24.2     # Requires cmake: pip install cmake first
+# Face recognition is needed for voter registration and verification.
+numpy
+# Install face_recognition and opencv-python separately (dlib may require build tools).
 
 # Utilities
 python-dotenv==1.0.0
